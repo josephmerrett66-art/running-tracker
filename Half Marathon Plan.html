@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Half Marathon Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday: a training companion, upbeat but clean
+   IDEA a race bib and an athletics track: bib numbers for the countdown, lane lines for the weeks
+   PICTURE a 14-week x 3-run grid on the track band that fills into a ribbon as runs are ticked
+   COLOUR track red-orange field, deep ink, white lanes, lime accent for done
+   TYPE Barlow Condensed (bib lettering) + Barlow
+   LAYOUT laptop: track band with countdown left, grid right; below, this week then all weeks. Phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#17171a,#f1f0ee);--soft:light-dark(#5d5d66,#a9a9b2);--line:light-dark(#e6e4e0,#2b2b30);--panel:light-dark(#f6f4f1,#1b1b1f);--track:light-dark(#d9452b,#a8321f);--trackdk:light-dark(#b8361f,#7f2516);--done:#c6f432;--doneink:#1d2600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.track{background:var(--track);color:#fff;background-image:repeating-linear-gradient(180deg,transparent 0 46px,rgba(255,255,255,.14) 46px 48px)}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:center}
+h1{font-size:clamp(34px,5vw,50px);font-weight:800;text-wrap:balance}
+.sub{margin:6px 0 18px;opacity:.92}
+.bib{background:#fff;color:#17171a;border-radius:10px;padding:14px 18px;display:inline-grid;grid-template-columns:auto auto;gap:4px 18px;align-items:end;box-shadow:0 3px 0 var(--trackdk)}
+.bib .num{font-size:clamp(56px,9vw,84px);font-weight:800;color:var(--track)}
+.bib small{display:block;font-size:14px;color:#5d5d66}
+.bib b{font-family:"Barlow Condensed";font-size:24px}
+.pins{display:flex;justify-content:space-between;grid-column:1/-1;margin-bottom:2px}
+.pins i{width:9px;height:9px;border-radius:50%;background:#d4d2cc}
+.grid{display:grid;grid-template-columns:auto repeat(14,minmax(0,1fr));gap:5px;align-items:center}
+.grid .lab{font-size:13px;opacity:.85;padding-right:4px;white-space:nowrap}
+.cell{aspect-ratio:1;border-radius:6px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.35);position:relative}
+.cell.on{background:var(--done);border-color:var(--done)}
+.cell.now{outline:2px solid #fff;outline-offset:2px}
+.cell.race{border-style:dashed;border-color:#fff}
+.wk{font-size:13px;text-align:center;opacity:.85}
+.stats{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:16px}
+.stats div{font-size:14px}
+.stats b{font-family:"Barlow Condensed";font-size:28px;display:block;line-height:1}
+.meter{height:10px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden;margin-top:12px}
+.meter i{display:block;height:100%;background:var(--done);transition:width .4s}
+h2{font-size:32px;font-weight:700;margin-bottom:4px}
+.lead{color:var(--soft);margin:0 0 16px}
+.cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,48px);align-items:start}
+.run{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.run:last-of-type{border-bottom:1px solid var(--line)}
+.day{font-family:"Barlow Condensed";font-weight:700;font-size:20px;line-height:1.1}
+.day small{display:block;font-family:Barlow;font-weight:400;font-size:13px;color:var(--soft)}
+.km{font-family:"Barlow Condensed";font-weight:700;font-size:26px;white-space:nowrap}
+.what{font-size:15px;color:var(--soft)}
+.tick{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;color:transparent;font-size:22px}
+.tick:hover{border-color:var(--track)}
+.tick:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--track);outline-offset:2px}
+.tick.on{background:var(--done);border-color:var(--done);color:var(--doneink)}
+.note{background:var(--panel);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:15px}
+.paces{display:grid;gap:10px}
+.pace{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 14px;background:var(--panel);border-radius:10px}
+.pace b{font-weight:600}
+.pace .num{font-size:26px;font-weight:700;white-space:nowrap;grid-row:span 2;align-self:center}
+.pace span{font-size:14px;color:var(--soft)}
+.weeks{display:grid;gap:0}
+.w{display:grid;grid-template-columns:70px repeat(3,minmax(0,1fr)) 62px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.w.cur{background:var(--panel);border-radius:10px;border-top-color:transparent;padding-inline:8px;margin-inline:-8px}
+.w .h{font-family:"Barlow Condensed";font-weight:700;font-size:19px;line-height:1.1}
+.w .h small{display:block;font-family:Barlow;font-weight:400;font-size:13px;color:var(--soft)}
+.chip{min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer;padding:4px 6px;white-space:nowrap}
+.chip small{font-weight:400;color:var(--soft);font-size:13px;margin-right:4px}
+.chip.on{background:var(--done);border-color:var(--done);color:var(--doneink)}
+.chip.on small{color:var(--doneink)}
+.tot{text-align:right;font-family:"Barlow Condensed";font-weight:700;font-size:20px;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-family:Barlow;font-weight:600;padding:0 6px;border-radius:4px;background:var(--panel);color:var(--soft);margin-left:4px;vertical-align:2px}
+.w.cur .tag{background:var(--bg)}
+.tips{columns:2 280px;gap:32px;padding:0;margin:0;list-style:none}
+.tips li{break-inside:avoid;margin-bottom:14px}
+.tips b{display:block}
+.set{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:8px}
+label{font-size:14px;color:var(--soft);display:grid;gap:4px}
+input[type=date]{font:16px Barlow,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--track)}
+.foot{color:var(--soft);font-size:14px}
+@media(max-width:900px){.top,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid{gap:3px}.cell{border-radius:4px;border-width:1.5px}.wk{font-size:11px}.w{grid-template-columns:52px repeat(3,minmax(0,1fr)) 44px;gap:6px}.chip small{display:none}.tot{font-size:17px}.bib{display:grid}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band track">
+  <div class="wrap top">
+    <div>
+      <h1>Big Joe's half marathon plan</h1>
+      <p class="sub">14 weeks, 3 runs a week, built to finish strong.</p>
+      <div class="bib" aria-live="polite">
+        <div class="pins"><i></i><i></i></div>
+        <div class="num" id="days">0</div>
+        <div><small id="dayslab">days to race day</small><b id="racedate">Sun 7 Mar</b></div>
+      </div>
+    </div>
+    <div>
+      <div class="grid" id="grid" role="img" aria-label="Runs completed across 14 weeks"></div>
+      <div class="meter"><i id="meter" style="width:0"></i></div>
+      <div class="stats">
+        <div><b id="kmdone">0</b>km done</div>
+        <div><b id="runsdone">0/42</b>runs ticked</div>
+        <div><b id="peak">19 km</b>longest run, week 12</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band">
+    <div class="wrap cols">
+      <div>
+        <h2 id="wktitle">This week</h2>
+        <p class="lead" id="wklead"></p>
+        <div id="thisweek"></div>
+        <div class="note" id="wknote"></div>
+      </div>
+      <div>
+        <h2>Your paces</h2>
+        <p class="lead">From your Strava: 5K best 29:09, recent runs around 6:00/km.</p>
+        <div class="paces">
+          <div class="pace"><b>Easy</b><div class="num">6:45–7:30</div><span>Most runs. You can chat the whole way.</span></div>
+          <div class="pace"><b>Steady</b><div class="num">6:05–6:20</div><span>Thursday sections. Talk in short sentences.</span></div>
+          <div class="pace"><b>Race day</b><div class="num">6:40–6:50</div><span>About 2:20–2:25 finish. Speed up late if you feel good.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <h2>All 14 weeks</h2>
+      <p class="lead">Tap a run to tick it off. Ticks are saved in this browser.</p>
+      <div class="weeks" id="weeks"></div>
+    </div>
+  </section>
+
+  <section class="band" style="background:var(--panel)">
+    <div class="wrap">
+      <h2>How to run it</h2>
+      <p class="lead">The rules that matter more than any single session.</p>
+      <ul class="tips">
+        <li><b>Keep easy runs easy</b>Slower than feels right. It builds your engine without wearing you down.</li>
+        <li><b>Strides</b>20 seconds of smooth, quick running at the end of an easy run, then walk back. Not sprints.</li>
+        <li><b>Rest days</b>Mon, Wed, Fri, Sat. Swap days if life gets busy, but avoid two hard days in a row.</li>
+        <li><b>Missed a week?</b>Don't cram it in. Repeat the previous week, then carry on.</li>
+        <li><b>Summer heat</b>Run early, carry water on anything over an hour, and go by effort on hot days.</li>
+        <li><b>Fuel</b>From week 7, practise a gel or lollies 45–60 minutes into long runs.</li>
+        <li><b>Pain</b>Soreness that eases as you warm up is normal. Sharp pain, or pain that gets worse, means stop and rest.</li>
+        <li><b>Strength</b>Optional: 15–20 minutes twice a week of squats, lunges, calf raises, bridges and planks.</li>
+      </ul>
+      <div class="set">
+        <label for="race">Race date (moves the whole plan)<input type="date" id="race"></label>
+        <button class="btn" id="reset" type="button">Clear all ticks</button>
+        <span class="foot" id="msg"></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const PLAN=[
+ [4,4,6,"Easy","Easy","No walk breaks needed. The new bit is a third run each week. Keep all three easy."],
+ [4,5,7,"Easy","Easy","Easy means slower than your usual 6:00/km. Aim for 6:45–7:30/km."],
+ [5,5,8,"Easy + 4 × 20 sec strides","Easy","Strides: smooth quick bursts with full walk recovery."],
+ [4,4,6,"Easy","Easy","Cutback week over Christmas. Lets your body absorb the work.","Cutback"],
+ [5,5,9,"Easy + 6 × 20 sec strides","Easy","Summer heat: run early morning and carry water on the long run."],
+ [5,6,10,"2 km steady in the middle","Easy","First double-digit run! Steady is about 6:05–6:20/km."],
+ [5,6,12,"3 km steady in the middle","Easy, practise fuel","Start practising fuel: a gel or lollies around 45–60 minutes in."],
+ [4,5,9,"Easy + 6 × 20 sec strides","Easy","Cutback week. Fresh legs for the big block ahead.","Cutback"],
+ [6,6,13,"2 × 2 km steady, 3 min easy between","Easy","Long run slow and relaxed: time on your feet is the goal."],
+ [6,7,15,"4 km steady in the middle","Easy","Two weeks of building left. Sleep and food matter now."],
+ [6,7,17,"3 × 2 km steady, 3 min easy between","Last 2 km steady if good","Try the last 2 km of the long run at steady pace if you feel good."],
+ [6,8,19,"5 km steady in the middle","Easy, full rehearsal","Longest run. Rehearse race-day shoes, kit, breakfast and fuel.","Peak"],
+ [5,5,11,"Easy + 4 × 20 sec strides","Easy","Taper: less running so your legs freshen up. Trust it.","Taper"],
+ [5,3,21.1,"Easy + 4 × 20 sec strides","Race day!","Race week. Go out at 6:40–6:50/km, then finish strong if you feel good.","Race"]
+];
+const DAYS=[["Tue",1],["Thu",3],["Sun",6]];
+const KEY="hm-plan-joe-v1";
+const DEF_RACE="2027-03-07";
+let st={done:{},race:DEF_RACE};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object"){st.done=s.done||{};if(/^\d{4}-\d{2}-\d{2}$/.test(s.race||""))st.race=s.race}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const day0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmt=(d,o)=>d.toLocaleDateString("en-AU",o||{weekday:"short",day:"numeric",month:"short"});
+const id=(w,r)=>w+"-"+r;
+const kmOf=(w,r)=>PLAN[w][r];
+const TOTAL=PLAN.reduce((a,p)=>a+p[0]+p[1]+p[2],0);
+
+function start(){const r=parse(st.race);return add(r,-(13*7+6))}
+function curWeek(){const t=day0(new Date());const diff=Math.floor((t-start())/864e5);return Math.max(0,Math.min(13,Math.floor(diff/7)))}
+
+function render(){
+  const s=start(),race=parse(st.race),t=day0(new Date()),cw=curWeek();
+  const dleft=Math.round((race-t)/864e5);
+  $("days").textContent=dleft>0?dleft:(dleft===0?"Today":"Done");
+  $("dayslab").textContent=dleft>0?(dleft===1?"day to race day":"days to race day"):(dleft===0?"it's race day":"race finished");
+  $("racedate").textContent=fmt(race);
+  $("race").value=st.race;
+  let km=0,n=0;
+  for(let w=0;w<14;w++)for(let r=0;r<3;r++)if(st.done[id(w,r)]){km+=kmOf(w,r);n++}
+  $("kmdone").textContent=Math.round(km*10)/10;
+  $("runsdone").textContent=n+"/42";
+  $("meter").style.width=(km/TOTAL*100).toFixed(1)+"%";
+  // grid
+  let g='<span></span>'+PLAN.map((_,w)=>`<span class="wk">${w+1}</span>`).join("");
+  DAYS.forEach(([d],r)=>{g+=`<span class="lab">${d}</span>`+PLAN.map((_,w)=>`<span class="cell${st.done[id(w,r)]?" on":""}${w===cw&&t>=s?" now":""}${w===13&&r===2?" race":""}" title="Week ${w+1} ${d}: ${kmOf(w,r)} km"></span>`).join("")});
+  $("grid").innerHTML=g;
+  // this week
+  const p=PLAN[cw],ws=add(s,cw*7);
+  const before=t<s;
+  $("wktitle").textContent=before?"First up: week 1":"This week: week "+(cw+1);
+  $("wklead").textContent=(before?"Starts ":"Week of ")+fmt(ws,{weekday:"long",day:"numeric",month:"long"})+" · "+(Math.round((p[0]+p[1]+p[2])*10)/10)+" km";
+  const what=[p[4]==="Race day!"?"Easy":"Easy",p[3],p[4]];
+  what[0]=cw===13?"Easy, short and relaxed":"Easy";
+  $("thisweek").innerHTML=DAYS.map(([d,o],r)=>{const on=!!st.done[id(cw,r)];return `<div class="run"><div class="day">${d}<small>${fmt(add(ws,o),{day:"numeric",month:"short"})}</small></div><div><div class="km">${kmOf(cw,r)} km</div><div class="what">${r===2?"Long run · ":""}${what[r]}</div></div><button class="tick${on?" on":""}" data-w="${cw}" data-r="${r}" aria-pressed="${on}" aria-label="Mark ${d} ${kmOf(cw,r)} km done">✓</button></div>`}).join("");
+  $("wknote").textContent=p[5];
+  // weeks
+  $("weeks").innerHTML=PLAN.map((p,w)=>{const ws=add(s,w*7);const tot=Math.round((p[0]+p[1]+p[2])*10)/10;
+    return `<div class="w${w===cw?" cur":""}"><div class="h">Wk ${w+1}${p[6]?`<span class="tag">${p[6]}</span>`:""}<small>${fmt(ws,{day:"numeric",month:"short"})}</small></div>`+
+    DAYS.map(([d],r)=>{const on=!!st.done[id(w,r)];return `<button class="chip${on?" on":""}" data-w="${w}" data-r="${r}" aria-pressed="${on}" title="${r===1?p[3]:r===2?p[4]:"Easy"}"><small>${d}</small>${p[r]}</button>`}).join("")+
+    `<div class="tot">${tot} km</div></div>`}).join("");
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-w]");if(!b)return;
+  const k=id(+b.dataset.w,+b.dataset.r);
+  if(st.done[k])delete st.done[k];else st.done[k]=1;
+  save();render();
+});
+$("race").addEventListener("change",e=>{const v=e.target.value;if(/^\d{4}-\d{2}-\d{2}$/.test(v)){st.race=v;save();render();$("msg").textContent="Plan moved to fit "+fmt(parse(v))+"."}});
+let undo=null;
+$("reset").addEventListener("click",()=>{
+  if(undo){st.done=undo;undo=null;save();render();$("reset").textContent="Clear all ticks";$("msg").textContent="Ticks restored.";return}
+  undo=st.done;st.done={};save();render();$("reset").textContent="Undo clear";$("msg").textContent="All ticks cleared.";
+  setTimeout(()=>{if(undo){undo=null;$("reset").textContent="Clear all ticks"}},8000);
+});
+render();
+}
+</script>
+</body>
+</html>
